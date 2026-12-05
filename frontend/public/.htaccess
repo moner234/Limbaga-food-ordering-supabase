@@ -1,0 +1,7 @@
+# Apache: send every URL that is not a real file to the React app, so refreshing /staff/orders works.
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.html$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.html [L]

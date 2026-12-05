@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 960" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wood" x2="1" y2=".1">
+      <stop stop-color="#c39b78"/>
+      <stop offset=".22" stop-color="#e1c4a0"/>
+      <stop offset=".48" stop-color="#b88e6c"/>
+      <stop offset=".72" stop-color="#e5c6a2"/>
+      <stop offset="1" stop-color="#ba9270"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .09" numOctaves="3" seed="8"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .17"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="multiply"/>
+    </filter>
+    <g id="palm" fill="#21150f" stroke="#21150f" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 6C-15-65-32-122-56-186" fill="none" stroke-width="12"/>
+      <path d="M-57-183C-94-224-140-220-170-232c42-1 65 5 91 21-24-28-52-39-80-52 48 7 77 27 106 50-23-37-29-70-24-104 9 34 23 65 40 95 1-43 19-77 43-109-18 45-18 79-14 114 26-42 56-60 102-71-40 23-68 49-87 82 38-22 72-28 119-25-45 9-80 22-115 48 43-2 75 7 113 29-46-12-82-14-123-3 31 15 52 37 74 69-39-26-72-43-111-48 22 25 32 51 42 86-25-37-48-63-82-82 9 34 8 64 1 102-9-46-20-81-42-116z" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="1200" height="960" fill="url(#wood)"/>
+  <rect width="1200" height="960" fill="#b98d69" opacity=".22" filter="url(#grain)"/>
+  <g fill="none" stroke="#674831" opacity=".2">
+    <path d="M38 0c42 154-24 306 18 475s-6 310 28 485M104 0c-21 152 31 291 7 449s25 337 3 511M188 0c30 202-20 346 10 519s-14 267 7 441M288 0c-18 201 17 306 2 471s28 327 5 489M760 0c28 154-24 301 3 481s-15 306 2 479M842 0c-23 210 24 345 0 526s15 285-5 434M1040 0c23 172-17 305 7 487s-20 286 2 473M1140 0c-27 210 30 350 2 531s23 284-8 429"/>
+    <path d="M0 188c180-31 281 28 415-1M0 679c156 34 232-20 354 12M813 358c127-22 249 29 387-5M845 788c142 24 234-31 355 4"/>
+    <path d="M160 98c-61 26-73 81-42 111 31 29 91 14 95-28 3-34-40-46-58-22-17 22 5 44 23 38M944 569c-52 18-66 69-38 96 27 26 77 9 78-27 1-29-36-40-51-18-13 18 5 36 20 30"/>
+  </g>
+  <!-- Philippine sunset and rays -->
+  <circle cx="500" cy="302" r="113" fill="#dc861e" opacity=".94"/>
+  <g stroke="#dc861e" stroke-width="16" opacity=".9">
+    <path d="M500 136V73M500 531v-63M334 302h-66M732 302h-63M383 185l-46-46M662 420l-45-45M617 185l46-46M338 465l45-45"/>
+    <path d="M500 153V94M500 510v-49M350 302h-50M700 302h-50M394 196l-36-36M645 408l-36-36M606 196l36-36M358 444l36-36" transform="rotate(22 500 302)"/>
+  </g>
+  <!-- Native-inspired nipa hut silhouette and palms -->
+  <use href="#palm" transform="translate(361 434) scale(1.18)"/>
+  <use href="#palm" transform="translate(535 463) scale(.72)"/>
+  <g fill="#21150f">
+    <path d="M176 448l178-140 191 140-16 18-175-119-162 120z"/>
+    <path d="M220 438h282v150H220z"/>
+    <path d="M202 439h318l-21 18H219z" fill="#d98218"/>
+    <path d="M273 478h80v37h-80zM381 477h45v31h-45zM431 477h42v31h-42z" fill="#dc861e"/>
+    <path d="M442 511h42v77h-42z" fill="#d98218"/>
+    <path d="M258 588h16v179l-16 38-15-38zM316 588h15v179l-16 38-15-38z"/>
+    <path d="M258 796v75m-17-60v60m32-60v60" fill="none" stroke="#21150f" stroke-width="12" stroke-linecap="round"/>
+    <path d="M345 795c-31 0-45 20-45 39 0 24 20 38 45 38s45-14 45-38c0-19-14-39-45-39z"/>
+    <path d="M345 795v-193" fill="none" stroke="#21150f" stroke-width="12"/>
+  </g>
+  <text x="150" y="755" fill="#21150f" font-family="Brush Script MT, Segoe Script, cursive" font-size="68" font-style="italic">Filipino Kitchen</text>
+</svg>
