@@ -71,11 +71,14 @@ async function request(method, path, body) {
     return { orders: rows.map(orderOut) };
   }
   if (method === 'POST' && p === '/customer/orders') {
-    const result = await db.rpc('place_customer_order', { p_items: body.items, p_fulfillment: body.fulfillment, p_note: body.note || '' });
+    const result = await db.rpc('txn_place_customer_order', { p_items: body.items, p_fulfillment: body.fulfillment, p_note: body.note || '' });
     return { order: orderOut(result) };
   }
   if (method === 'GET' && p === '/staff/dashboard') {
     return db.rpc('staff_dashboard_data');
+  }
+  if (method === 'GET' && p === '/staff/menu-log') {
+    return { log: await db.select('menu_audit_log', 'order=changed_at.desc&limit=15') };
   }
   if (method === 'GET' && p === '/staff/menu') {
     let query = 'order=category,name';
@@ -108,7 +111,7 @@ async function request(method, path, body) {
       from = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
     }
     if (from > to) [from, to] = [to, from];
-    return db.rpc('staff_sales_report', { p_from: from, p_to: to });
+    return db.rpc('sp_generate_sales_report', { p_from: from, p_to: to });
   }
 
   const menuId = p.match(/^\/staff\/menu\/([0-9a-f-]+)$/i)?.[1];
@@ -126,10 +129,11 @@ async function request(method, path, body) {
     return { order: orderOut(rows[0]), business: { name: import.meta.env.VITE_BUSINESS_NAME || 'Limbaga’s Hitoan', address: import.meta.env.VITE_BUSINESS_ADDRESS || '' } };
   }
   const payOrderId = p.match(/^\/staff\/orders\/([0-9a-f-]+)\/pay$/i)?.[1];
-  if (payOrderId && method === 'POST') return { order: orderOut(await db.rpc('pay_order', { p_order_id: payOrderId, p_method: body.method, p_received: body.received })) };
-  if (method === 'POST' && p === '/staff/orders') return { order: orderOut(await db.rpc('place_counter_order', { p_items: body.items })) };
+  if (payOrderId && method === 'POST') return { order: orderOut(await db.rpc('txn_pay_order', { p_order_id: payOrderId, p_method: body.method, p_received: body.received })) };
+  if (method === 'POST' && p === '/staff/checkout') return { order: orderOut(await db.rpc('sp_checkout_counter_order', { p_items: body.items, p_method: body.method, p_received: body.received ?? null })) };
+  if (method === 'POST' && p === '/staff/orders') return { order: orderOut(await db.rpc('txn_place_counter_order', { p_items: body.items })) };
   const userId = p.match(/^\/staff\/users\/([0-9a-f-]+)$/i)?.[1];
-  if (userId && method === 'DELETE') return db.rpc('delete_staff_profile', { p_id: userId });
+  if (userId && method === 'DELETE') return db.rpc('sp_delete_staff_profile', { p_id: userId });
   if (userId && method === 'PUT') {
     return { user: staffOut(await db.rpc('staff_update_profile', { p_id: userId, p_full_name: body.full_name, p_role: body.role })) };
   }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
-import { peso } from '../format.js';
+import { fmtTime, peso } from '../format.js';
 import Alert from '../components/Alert.jsx';
 
 const CATEGORIES = ['Food', 'Drinks', 'Desserts', 'Special'];
@@ -15,6 +15,7 @@ export default function MenuAdmin() {
     () => api.get('/staff/menu?' + new URLSearchParams({ q, cat, status })),
     [q, cat, status]
   );
+  const log = useLoad(() => api.get('/staff/menu-log'));
   const [form, setForm] = useState(null);     // null = closed, otherwise the item being added/edited
   const [flash, setFlash] = useState({ kind: 'ok', text: '' });
 
@@ -23,7 +24,7 @@ export default function MenuAdmin() {
     try {
       await api.del(`/staff/menu/${item.id}`);
       setFlash({ kind: 'ok', text: 'Item deleted.' });
-      reload();
+      reload(); log.reload();
     } catch (e) {
       setFlash({ kind: 'err', text: e.message });
     }
@@ -42,7 +43,7 @@ export default function MenuAdmin() {
         <ItemForm
           item={form}
           onCancel={() => setForm(null)}
-          onSaved={(msg) => { setForm(null); setFlash({ kind: 'ok', text: msg }); reload(); }}
+          onSaved={(msg) => { setForm(null); setFlash({ kind: 'ok', text: msg }); reload(); log.reload(); }}
         />
       )}
 
@@ -78,6 +79,31 @@ export default function MenuAdmin() {
                       <button className="btn sm ghost" onClick={() => setForm(m)}>Edit</button>
                       <button className="btn sm danger" onClick={() => remove(m)}>Delete</button>
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Price &amp; availability history</h2>
+        <p className="muted small">Recorded automatically whenever a price or availability changes.</p>
+        {log.data?.log.length === 0 && <p className="muted">No changes recorded yet.</p>}
+        {log.data?.log.length > 0 && (
+          <div className="scroll">
+            <table className="tbl">
+              <thead><tr><th>When</th><th>Item</th><th className="num">Old price</th><th className="num">New price</th><th>Availability</th><th>By</th></tr></thead>
+              <tbody>
+                {log.data.log.map((r) => (
+                  <tr key={r.id}>
+                    <td>{fmtTime(r.changed_at)}</td>
+                    <td>{r.item_name}</td>
+                    <td className="num">{peso(r.old_price)}</td>
+                    <td className="num">{peso(r.new_price)}</td>
+                    <td>{r.old_available === r.new_available ? (r.new_available ? 'Available' : 'Hidden') : `${r.old_available ? 'Available' : 'Hidden'} → ${r.new_available ? 'Available' : 'Hidden'}`}</td>
+                    <td>{r.changed_by}</td>
                   </tr>
                 ))}
               </tbody>
