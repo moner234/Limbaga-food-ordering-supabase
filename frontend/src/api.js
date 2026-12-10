@@ -130,6 +130,8 @@ async function request(method, path, body) {
   }
   const payOrderId = p.match(/^\/staff\/orders\/([0-9a-f-]+)\/pay$/i)?.[1];
   if (payOrderId && method === 'POST') return { order: orderOut(await db.rpc('txn_pay_order', { p_order_id: payOrderId, p_method: body.method, p_received: body.received })) };
+  const cancelOrderId = p.match(/^\/staff\/orders\/([0-9a-f-]+)\/cancel$/i)?.[1];
+  if (cancelOrderId && method === 'POST') return { order: orderOut(await db.rpc('cancel_order', { p_order_id: cancelOrderId })) };
   if (method === 'POST' && p === '/staff/checkout') return { order: orderOut(await db.rpc('sp_checkout_counter_order', { p_items: body.items, p_method: body.method, p_received: body.received ?? null })) };
   if (method === 'POST' && p === '/staff/orders') return { order: orderOut(await db.rpc('txn_place_counter_order', { p_items: body.items })) };
   const userId = p.match(/^\/staff\/users\/([0-9a-f-]+)$/i)?.[1];

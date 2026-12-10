@@ -1,6 +1,10 @@
 -- Apply once in Supabase SQL Editor after schema.sql.
 -- Browser clients use only the publishable/anon key. Never put service_role or DB credentials in React.
 
+-- Keep cancelled orders for audit history while excluding them from pending/paid workflows.
+alter table public.orders drop constraint if exists orders_status_check;
+alter table public.orders add constraint orders_status_check check (status in ('Pending', 'Completed', 'Cancelled'));
+
 alter table users add column if not exists auth_user_id uuid unique references auth.users(id) on delete cascade;
 alter table customers add column if not exists auth_user_id uuid unique references auth.users(id) on delete cascade;
 -- Passwords are now managed by Supabase Auth. Remove the legacy PHP password hashes.
@@ -181,6 +185,19 @@ begin
   return public.order_json(p_order_id);
 end $$;
 
+create or replace function public.cancel_order(p_order_id uuid)
+returns jsonb language plpgsql security definer set search_path = public
+as $$
+declare o public.orders%rowtype;
+begin
+  if not public.staff_can(array['Admin','Cashier']) then raise exception 'Access denied for your role.' using errcode='42501'; end if;
+  select * into o from public.orders where id=p_order_id for update;
+  if not found then raise exception 'Order not found.'; end if;
+  if o.status <> 'Pending' then raise exception 'Only unpaid pending orders can be cancelled.'; end if;
+  update public.orders set status='Cancelled' where id=p_order_id;
+  return public.order_json(p_order_id);
+end $$;
+
 create or replace function public.staff_update_profile(p_id uuid, p_full_name text, p_role text)
 returns jsonb language plpgsql security definer set search_path = public
 as $$
@@ -247,6 +264,7 @@ end $$;
 revoke all on function public.place_customer_order(jsonb,text,text) from public, anon;
 revoke all on function public.place_counter_order(jsonb) from public, anon;
 revoke all on function public.pay_order(uuid,text,numeric) from public, anon;
+revoke all on function public.cancel_order(uuid) from public, anon;
 revoke all on function public.staff_update_profile(uuid,text,text) from public, anon;
 revoke all on function public.delete_staff_profile(uuid) from public, anon;
 revoke all on function public.staff_dashboard_data() from public, anon;
@@ -254,6 +272,7 @@ revoke all on function public.staff_sales_report(date,date) from public, anon;
 grant execute on function public.place_customer_order(jsonb,text,text) to authenticated;
 grant execute on function public.place_counter_order(jsonb) to authenticated;
 grant execute on function public.pay_order(uuid,text,numeric) to authenticated;
+grant execute on function public.cancel_order(uuid) to authenticated;
 grant execute on function public.staff_update_profile(uuid,text,text) to authenticated;
 grant execute on function public.delete_staff_profile(uuid) to authenticated;
 grant execute on function public.staff_dashboard_data() to authenticated;

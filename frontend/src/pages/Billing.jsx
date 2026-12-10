@@ -55,6 +55,7 @@ function OrderBill({ id }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [paidMsg, setPaidMsg] = useState('');
+  const [cancelMsg, setCancelMsg] = useState('');
 
   const order = data?.order;
   const total = order?.total || 0;
@@ -77,6 +78,22 @@ function OrderBill({ id }) {
     }
   }
 
+  async function cancel() {
+    if (!window.confirm(`Cancel order ${order.label}? This will keep it in the history as cancelled.`)) return;
+    setBusy(true);
+    setProblem('');
+    setCancelMsg('');
+    try {
+      await api.post(`/staff/orders/${id}/cancel`, {});
+      setCancelMsg('Order cancelled. It remains in the order history.');
+      reload();
+    } catch (err) {
+      setProblem(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <div className="page-head">
@@ -84,6 +101,7 @@ function OrderBill({ id }) {
         <Link to="/staff/billing">← All orders</Link>
       </div>
       <Alert kind="ok">{paidMsg || state?.flash}</Alert>
+      <Alert kind="ok">{cancelMsg}</Alert>
       <Alert>{error}</Alert>
       {loading && !data && <p className="muted">Loading…</p>}
       {order && (
@@ -118,6 +136,9 @@ function OrderBill({ id }) {
                 <Alert>{problem}</Alert>
                 <button className="btn block" disabled={busy || (method === 'Cash' && cash + 0.001 < total)}>
                   {busy ? 'Saving…' : `Confirm payment · ${peso(total)}`}
+                </button>
+                <button type="button" className="btn block danger" disabled={busy} onClick={cancel}>
+                  {busy ? 'Saving…' : 'Cancel unpaid order'}
                 </button>
               </form>
             ) : (

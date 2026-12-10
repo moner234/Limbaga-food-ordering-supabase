@@ -23,7 +23,7 @@ export default function MyOrders() {
         <section key={o.id} className="card order-card">
           <div className="between">
             <b>{o.label} · {fmtTime(o.created_at)}</b>
-            <span className={`tag ${o.status}`}>{o.status === 'Completed' ? 'Paid' : 'Waiting for payment'}</span>
+            <span className={`tag ${o.status}`}>{o.status === 'Completed' ? 'Paid' : o.status === 'Cancelled' ? 'Cancelled' : 'Waiting for payment'}</span>
           </div>
           {o.items.map((l) => (
             <div className="between line" key={l.line_id}><span>{l.name} × {l.qty}</span><span>{peso(l.subtotal)}</span></div>
